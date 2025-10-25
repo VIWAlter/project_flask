@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Рейтинг и аналитика{% endblock %}
+
+{% block content %}
+<div class="nav-group" style="flex-direction: row; justify-content: flex-end;">
+    
+    <select id="class_select" onchange="filterByClass(this.value)">
+    <option value="all" {% if current_class == 'all' %}selected{% endif %}>Все классы</option>
+    {% for group in all_groups %}
+    <option value="{{ group.id }}" 
+            {% if current_class == group.id|string %}selected{% endif %}>
+        {{ group.name }}
+    </option>
+    {% endfor %}
+</select>
+</div>
+
+{% if rating_data %}
+    {% if current_class == 'all' %}
+        <div class="analytics-section">
+            <h2>📈 Сравнение классов по средним показателям</h2>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Средний балл по классам</h3>
+                    <div class="bar-chart">
+                        {% for group in all_groups %}
+                            {% set class_data = [] %}
+                            
+                            {% for data in rating_data %}
+                                {% if data.student and data.student.group_id == group.id %}
+                                    {% set _ = class_data.append(data) %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if class_data %}
+                                <div class="bar-item">
+                                    <div class="bar-label">{{ group.name }}</div>
+                                    <div class="bar-track gl">
+                                        {% set total_score = class_data|sum(attribute='total_score') %}
+                                        {% set avg_score = total_score / class_data|length %}
+                                        <div class="bar-fill" style="width: {{ (avg_score / 30 * 100)|round }}%">
+                                            <span class="bar-value">{{ avg_score|round(1) }}/30</span>
+                                        </div>
+                                    </div>
+                                    <div class="class-stats">
+                                        ({{ class_data|length }} из {{ group.students|length }} уч.)
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    {% set has_classes_with_grades = false %}
+                    {% for group in all_groups %}
+                        {% for data in rating_data %}
+                            {% if data.student and data.student.group_id == group.id %}
+                                {% set has_classes_with_grades = true %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                {% if rating_data and rating_data|length > 0 %}
+                <div class="chart-container">
+                    <h3>Средние показатели по критериям</h3>
+                    <div class="criteria-stats">
+                        {% set criteria_avg = {
+                            'behavior': 0,
+                            'discipline': 0, 
+                            'knowledge': 0,
+                            'comprehension': 0,
+                            'performance': 0
+                        } %}
+                        {% set total_count = rating_data|length %}
+
+                        {% for data in rating_data %}
+                            {% set _ = criteria_avg.update({
+                                'behavior': criteria_avg.behavior + data.behavior_avg,
+                                'discipline': criteria_avg.discipline + data.discipline_avg,
+                                'knowledge': criteria_avg.knowledge + data.knowledge_avg,
+                                'comprehension': criteria_avg.comprehension + data.comprehension_avg,
+                                'performance': criteria_avg.performance + data.task_performance_avg
+                            }) %}
+                        {% endfor %}
+
+                        {% set behavior_percent = (criteria_avg.behavior / total_count / 10 * 100)|round if total_count > 0 else 0 %}
+                        {% set discipline_percent = (criteria_avg.discipline / total_count / 5 * 100)|round if total_count > 0 else 0 %}
+                        {% set knowledge_percent = (criteria_avg.knowledge / total_count / 5 * 100)|round if total_count > 0 else 0 %}
+                        {% set comprehension_percent = (criteria_avg.comprehension / total_count / 5 * 100)|round if total_count > 0 else 0 %}
+                        {% set performance_percent = (criteria_avg.performance / total_count / 5 * 100)|round if total_count > 0 else 0 %}
+
+                        {% set total_percentage = behavior_percent + discipline_percent + knowledge_percent + comprehension_percent + performance_percent %}
+                        {% set behavior_angle = (behavior_percent / total_percentage * 360) %}
+                        {% set discipline_angle = behavior_angle + (discipline_percent / total_percentage * 360) %}
+                        {% set knowledge_angle = discipline_angle + (knowledge_percent / total_percentage * 360) %}
+                        {% set comprehension_angle = knowledge_angle + (comprehension_percent / total_percentage * 360) %}
+                        {% set all_percentages = [behavior_percent, discipline_percent, knowledge_percent, comprehension_percent, performance_percent] %}
+                        {% set min_percentage = all_percentages|min %}
+                        {% set max_percentage = all_percentages|max %}
+                        {% set diff = max_percentage - min_percentage %}
+                        {% set recommendation = "" %}
+                        {% if total_count == 0 %}
+                            {% set recommendation = "Добавьте оценки ученикам, чтобы получить аналитику" %}
+                        {% elif diff < 15 %}
+                            {% set recommendation = "🎆 Ты прекрасно справляешься, гордимся собой! Все показатели сбалансированы." %}
+                        {% else %}
+                            {% if min_percentage == behavior_percent %}
+                                {% set recommendation = "❕ Следует уделить больше внимания <strong>поведению</strong> на занятиях" %}
+                            {% elif min_percentage == discipline_percent %}
+                                {% set recommendation = "❕ Следует уделить больше внимания <strong>дисциплине</strong> на занятиях" %}
+                            {% elif min_percentage == knowledge_percent %}
+                                {% set recommendation = "❕ Следует уделить больше внимания <strong>знаниям</strong> учеников" %}
+                            {% elif min_percentage == comprehension_percent %}
+                                {% set recommendation = "❕ Следует уделить больше внимания <strong>усвоению материала</strong>" %}
+                            {% elif min_percentage == performance_percent %}
+                                {% set recommendation = "❕ Следует уделить больше внимания <strong>выполнению заданий</strong>" %}
+                            {% endif %}
+                        {% endif %}
+                        
+                        <div class="pie-chart-container">
+                            <div class="pie-chart">
+                                <div class="pie-chart-circle" 
+                                    style="--behavior-angle: {{ behavior_angle }}deg;
+                                        --discipline-angle: {{ discipline_angle }}deg;
+                                        --knowledge-angle: {{ knowledge_angle }}deg;
+                                        --comprehension-angle: {{ comprehension_angle }}deg;">
+                                    <div class="pie-center">
+                                        <span>Среднее</span>
+                                        <span>{{ (total_percentage / 5) }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+    
+                            <div class="pie-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color behavior"></span>
+                                    <span>Поведение: {{ behavior_percent }}%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color discipline"></span>
+                                    <span>Дисциплина: {{ discipline_percent }}%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color knowledge"></span>
+                                    <span>Знания: {{ knowledge_percent }}%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color comprehension"></span>
+                                    <span>Усвоение: {{ comprehension_percent }}%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color performance"></span>
+                                    <span>Выполнение: {{ performance_percent }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Рекомендация -->
+                        <div class="recommendation gl">
+                            {{ recommendation|safe }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+
+    {% else %}
+        <div class="analytics-section">
+            <h2>📊 Успеваемость класса</h2>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>💫 Статистика учеников</h3>
+                    <div class="students-bars">
+                        {% for data in rating_data %}
+                        <div class="student-bar">
+                            <div class="student-name">{{ data.student.name }}</div>
+                            <div class="bar-track gl">
+                                <div class="bar-fill" style="width: {{ (data.total_score / 30 * 100)|round }}%">
+                                    <span class="bar-value">{{ data.total_score }}/30</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Сравнение по критериям</h3>
+                    <div class="criteria-comparison ">
+                        {% for data in rating_data %}
+                        <div class="student-criteria">
+                            <div class="student-label">{{ data.student.name}}</div>
+                            <div class="criteria-dots">
+                                <span class="dot" style="--score: {{ (data.behavior_avg / 10 * 100)|round }}" title="Поведение: {{ data.behavior_avg }}/10"></span>
+                                <span class="dot" style="--score: {{ (data.discipline_avg / 5 * 100)|round }}" title="Дисциплина: {{ data.discipline_avg }}/5"></span>
+                                <span class="dot" style="--score: {{ (data.knowledge_avg / 5 * 100)|round }}" title="Знания: {{ data.knowledge_avg }}/5"></span>
+                                <span class="dot" style="--score: {{ (data.comprehension_avg / 5 * 100)|round }}" title="Усвоение: {{ data.comprehension_avg }}/5"></span>
+                                <span class="dot" style="--score: {{ (data.task_performance_avg / 5 * 100)|round }}" title="Выполнение: {{ data.task_performance_avg }}/5"></span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <p>Оценки в данном блоке строятся следующим образом. <br>
+                            По порядку оцениваем средний балл в каждой из оцениваемых характеристик (При наведении на кружок уточняет)
+                        <br>Чем светлее кружок, тем выше балл. Тёмные круги - проблемные зоны ребёнка
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div class="radar-chart-container">
+            
+            <div class="radar-chart-wrapper">
+                <svg class="radar-chart" width="400" height="400" viewBox="0 0 400 400">
+                   
+                    <!-- Оси и подписи -->
+                    <g class="axes">
+                        {% set criteria = [
+                            ('Поведение', 0), ('Дисциплина', 72), ('Знания', 144), 
+                            ('Усвоение', 216), ('Выполнение', 288)
+                        ] %}
+                        
+                        {% for label, angle in criteria %}
+                        <line x1="200" y1="200" 
+                            x2="{{ 200 + 180 * cos(angle * pi / 180) }}" 
+                            y2="{{ 200 + 180 * sin(angle * pi / 180) }}" 
+                            stroke="#6c757d" stroke-width="1"/>
+                        <text x="{{ 200 + 200 * cos(angle * pi / 180) }}" 
+                            y="{{ 200 + 200 * sin(angle * pi / 180) }}" 
+                            text-anchor="middle" dominant-baseline="middle" 
+                            class="axis-label">
+                            {{ label }}
+                        </text>
+                        {% endfor %}
+                    </g>
+                    
+                    <!-- Область среднего по классу -->
+                    <polygon class="class-avg-area" 
+                            points="
+                            {{ 200 + (class_avg.behavior / 10 * 160) * cos(0 * pi / 180) }},{{ 200 + (class_avg.behavior / 10 * 160) * sin(0 * pi / 180) }}
+                            {{ 200 + (class_avg.discipline / 5 * 160) * cos(72 * pi / 180) }},{{ 200 + (class_avg.discipline / 5 * 160) * sin(72 * pi / 180) }}
+                            {{ 200 + (class_avg.knowledge / 5 * 160) * cos(144 * pi / 180) }},{{ 200 + (class_avg.knowledge / 5 * 160) * sin(144 * pi / 180) }}
+                            {{ 200 + (class_avg.comprehension / 5 * 160) * cos(216 * pi / 180) }},{{ 200 + (class_avg.comprehension / 5 * 160) * sin(216 * pi / 180) }}
+                            {{ 200 + (class_avg.performance / 5 * 160) * cos(288 * pi / 180) }},{{ 200 + (class_avg.performance / 5 * 160) * sin(288 * pi / 180) }}
+                            " />
+                    
+                    <!-- Цветные линии учеников -->
+                    {% set colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF',
+ '#00FFFF', '#FF8000', '#8000FF', '#00FF80', '#FF0080',
+ '#80FF00', '#0080FF', '#FF8040', '#40FF80', '#8040FF'] %}
+                    {% for data in rating_data %}
+                    <polygon class="student-line student-{{ loop.index0 }}" 
+                            data-student="{{ data.student.name }}"
+                            style="stroke: {{ colors[loop.index0 % colors|length] }}"
+                            points="
+                            {{ 200 + (data.behavior_avg / 10 * 160) * cos(0 * pi / 180) }},{{ 200 + (data.behavior_avg / 10 * 160) * sin(0 * pi / 180) }}
+                            {{ 200 + (data.discipline_avg / 5 * 160) * cos(72 * pi / 180) }},{{ 200 + (data.discipline_avg / 5 * 160) * sin(72 * pi / 180) }}
+                            {{ 200 + (data.knowledge_avg / 5 * 160) * cos(144 * pi / 180) }},{{ 200 + (data.knowledge_avg / 5 * 160) * sin(144 * pi / 180) }}
+                            {{ 200 + (data.comprehension_avg / 5 * 160) * cos(216 * pi / 180) }},{{ 200 + (data.comprehension_avg / 5 * 160) * sin(216 * pi / 180) }}
+                            {{ 200 + (data.task_performance_avg / 5 * 160) * cos(288 * pi / 180) }},{{ 200 + (data.task_performance_avg / 5 * 160) * sin(288 * pi / 180) }}
+                            " />
+                    {% endfor %}
+                    
+                    <!-- Точки среднего по классу -->
+                    <circle cx="{{ 200 + (class_avg.behavior / 10 * 160) * cos(0 * pi / 180) }}" 
+                            cy="{{ 200 + (class_avg.behavior / 10 * 160) * sin(0 * pi / 180) }}" 
+                            r="4" class="class-dot"/>
+                    <circle cx="{{ 200 + (class_avg.discipline / 5 * 160) * cos(72 * pi / 180) }}" 
+                            cy="{{ 200 + (class_avg.discipline / 5 * 160) * sin(72 * pi / 180) }}" 
+                            r="4" class="class-dot"/>
+                    <circle cx="{{ 200 + (class_avg.knowledge / 5 * 160) * cos(144 * pi / 180) }}" 
+                            cy="{{ 200 + (class_avg.knowledge / 5 * 160) * sin(144 * pi / 180) }}" 
+                            r="4" class="class-dot"/>
+                    <circle cx="{{ 200 + (class_avg.comprehension / 5 * 160) * cos(216 * pi / 180) }}" 
+                            cy="{{ 200 + (class_avg.comprehension / 5 * 160) * sin(216 * pi / 180) }}" 
+                            r="4" class="class-dot"/>
+                    <circle cx="{{ 200 + (class_avg.performance / 5 * 160) * cos(288 * pi / 180) }}" 
+                            cy="{{ 200 + (class_avg.performance / 5 * 160) * sin(288 * pi / 180) }}" 
+                            r="4" class="class-dot"/>
+                </svg>
+            </div>
+            
+            <!-- Легенда классов -->
+            <div class="radar-legend">
+                <div class="legend-item2">
+                    <span>Среднее по классу</span>
+                    {% set colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF',
+ '#00FFFF', '#FF8000', '#8000FF', '#00FF80', '#FF0080',
+ '#80FF00', '#0080FF', '#FF8040', '#40FF80', '#8040FF'] %}
+                    {% for data in rating_data %}
+                    <div class="legend-student row" data-student-index="{{ loop.index0 }}">
+                        <div class="legend-color" style="background-color: {{ colors[loop.index0 % colors|length] }}"></div>
+                        <span class="student-name">{{ data.student.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+{% else %}
+<div class="no-data">
+    <h3>Нет данных для отображения</h3>
+    <p>Добавьте характеристики ученикам, чтобы увидеть аналитику.</p>
+</div>
+{% endif %}
+
+<script>
+function filterByClass(className) {
+    if (className === 'all') {
+        window.location.href = "{{ url_for('students_rating') }}";
+    } else {
+        window.location.href = "{{ url_for('students_rating') }}?class=" + className;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Новая запись{% endblock %}
+{% block content %}
+    <h1 class="gl wid">✔ Новая запись в журнал</h1>
+
+    <form method="POST" action="{{ url_for('create_group_record', group_id=group.id) }}" class="create gl">
+      
+        <div class="form-groups">
+            <div class="form-group">
+                <input type="date" id="date" name="date" value="{{ today.strftime('%Y-%m-%d') }}" required>
+            </div>
+
+            <div class="form-group">
+                <textarea id="comment" name="comment" rows="3" placeholder="Что проходили, общие замечания..."></textarea>
+            </div>
+        </div>
+        <div class="grades-input-table">
+                {% for student in students %}
+            <div class="grades-card-table">
+                <h3 class="name">{{ student.name }}</h3>
+                <div class="grades-input">
+                    <div class="grade-input" style="justify-content: flex-end;">
+                        <p>Присутствие</p>
+                        <select name="attendance_{{ student.id }}" class="attendance-select">
+                            <option value="present">✅</option>
+                            <option value="absent">❌</option>
+                            <option value="sick">🤒</option>
+                            <option value="reason">📝</option>
+                        </select>
+                    </div>
+                    <div class="grade-input">
+                        <p>Успеваемость</p>
+                        <select name="academic_{{ student.id }}">
+                            <option value="">-</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                    <div class="grade-input">
+                        <p>Работа на уроке</p>
+                        <select name="classwork_{{ student.id }}">
+                            <option value="">-</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                    <div class="grade-input">
+                        <p>Поведение</p>
+                        <select name="behavior_{{ student.id }}">
+                            <option value="">-</option>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                    <div class="grade-input" style="justify-content: flex-end;">
+                        <input type="text" name="comment_{{ student.id }}" placeholder="Комментарий">
+                    </div>
+                </div>
+            </div>
+                {% endfor%}
+            
+        </div>
+        <button type="submit" class="btn">Сохранить запись</button>
+        <a href="{{ url_for('group_detail', group_id=group.id) }}" class="btn btn-danger">Отмена</a>
+    </form>
+{% endblock %}

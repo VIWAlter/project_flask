@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать ученика{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>✏️ Редактировать ученика</h1>
+    
+    <form method="POST" class="student-form">
+    <div class="form-group" style="gap: 1vw; margin: 1vw 0;">
+        <div class="student-info-class gl">
+            <p for="name">🔡 ФИО ученика:</p>
+            <input type="text" id="name" name="name" value="{{ student.name }}" required 
+                   placeholder="Введите полное имя ученика" style="height: 3vw; font-size: 1.5vw; margin: 1vw 0;">
+        </div>
+        <div class="student-info-class gl">
+            <p for="new_group_id">🆕 Новая группа:</p>
+            <select id="new_group_id" name="new_group_id" required style="width: 100%; height: 2.7vw; font-size: 1.3vw; margin: 1vw 0;">
+                <option value="">- Выберите группу -</option>
+                {% for group in groups %}
+                <option value="{{ group.id }}" 
+                        {% if group.id == current_group_id %}selected{% endif %}>
+                    {{ group.name }}
+                    
+                </option>
+                {% endfor %}
+            </select>
+            <p style="font-size: 1vw; color: var(--text-secondary);">
+                <strong>Текущая группа:</strong> 
+                <strong style="color: var(--text-primary);">
+                    {{ student.group.name if student.group else 'Не назначена' }}
+                </strong>
+            </p>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn">Сохранить изменения</button>
+        <a href="{{ url_for('student_detail', student_id=student.id) }}" class="btn btn-danger">Отмена</a>
+    </div>
+</form>
+</div>
+{% endblock %}

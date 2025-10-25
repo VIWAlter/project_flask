@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Все ученики{% endblock %}
+
+{% block content %}
+<div class="students-header">
+    <div class="nav-group">
+        <h1><span class="smile">👾</span>Все ученики</h1>
+        <p>Управление и просмотр списка учащихся</p>
+        <div class="search-container">
+            <form method="GET" action="{{ url_for('students_list') }}" class="search-form" style="padding-top: 1vw;">
+                <div class="search-input-group row">
+                    <input type="text" 
+                        name="search" 
+                        value="{{ search_query }}" 
+                        placeholder="Поиск по имени ученика..." 
+                        class="search-input gl">
+                    <button type="submit" class="search-button">
+                        <p>🔍</p>
+                    </button>
+                    {% if search_query %}
+                    <a href="{{ url_for('students_list') }}" class="clear-search btn-danger">
+                        <p>❌</p>
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if search_query %}
+<div class="search-results-info">
+    <p>
+        Найдено учеников: <strong>{{ students|length }}</strong>
+        {% if students|length == 0 %}
+        <span class="no-results">😔 Ничего не найдено</span>
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+<div class="cont">
+    {% for student in students %}
+    <div class="group-card gl">
+        <div class="group-headers">
+            <h2>{{ student.name }}</h2>
+            <p><strong> {{ student.lesson.title if student.lesson else 'Не назначен' }}</strong></p>
+            <p><strong>🗺 {{ student.lesson.offline_school if student.lesson else '-' }}</strong></p>
+        </div>
+        
+        
+        {% set details_count = student.details|length %}
+        {% set grades_count = student.grades|length %}
+        <div class="students-count" style="justify-content: space-around; margin: 1vw 0;">
+            <div class="r2">
+                {% if details_count > 0 %}
+                <span class="count-badge"><p>{{ details_count }}</p></span>
+                {% else %}
+                <span class="count-badge">0</span>
+                {% endif %}
+                <strong>Характеристики</strong> 
+            </div>
+            <div class="r2">
+                {% if grades_count > 0 %}
+                <span class="count-badge"><p>{{ grades_count }}</p></span>
+                {% else %}
+                <span class="count-badge">0</span>
+                {% endif %}
+                <strong>Оценки</strong> 
+            </div>
+        </div>
+        
+        <div class="group-actions">
+            <a href="{{ url_for('student_detail', student_id=student.id) }}" class="btn btn-primary">
+                👩🏻‍🏫 Профиль
+            </a>
+            <a href="{{ url_for('edit_student', student_id=student.id) }}" class="btn btn-outline">
+                ✏️ Редактировать
+            </a>
+            <a href="{{ url_for('add_student_detail', student_id=student.id) }}" class="btn btn-outline">
+                📃 Характеристика
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

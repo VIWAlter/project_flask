@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить мастер-класс{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>🎪 Добавить мастер-класс</h1>
+
+    <form method="POST" class="lesson-form">
+        <div class="form-group">
+            <label for="title">Название мастер-класса:</label>
+            <input type="text" id="title" name="title" required
+                   placeholder="Например: Мастер-класс по Python">
+        </div>
+
+        <div class="form-group">
+            <label for="offline_school">Место проведения:</label>
+            <input type="text" id="offline_school" name="offline_school" required
+                   placeholder="Например: Тет А Тет">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">Дата проведения:</label>
+                <input type="date" id="date" name="date" value="{{ today.strftime('%Y-%m-%d') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="start_time">Время начала:</label>
+                <input type="time" id="start_time" name="start_time" required value="10:00">
+            </div>
+
+            <div class="form-group">
+                <label for="end_time">Время окончания:</label>
+                <input type="time" id="end_time" name="end_time" required value="12:00">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Сохранить мастер-класс</button>
+            <a href="{{ url_for('admin_lessons') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

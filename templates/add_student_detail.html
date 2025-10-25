@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить характеристику - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="student-info-main">
+    <div class="l">
+        <h1>Добавить характеристику для {{ student.name }}</h1>
+        <p style="color: var(--text-secondary); text-decoration: underline; padding: 0.5vw 0;">Подробная оценка успеваемости и поведения</p>
+    </div>
+</div>
+<form method="POST" class="detail-form">
+    <div class="detail-form-vn">
+        <div class="form-sections-left">
+            <div class="form-section">
+                <h2>1️⃣ Поведение общее</h2>
+                <div class="form-group">
+                    <select name="behavior_score" class="score-select">
+                        <option value="">- Выберите оценку -</option>
+                        {% for i in range(0, 11) %}
+                        <option value="{{ i }}">{{ i }} баллов</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2>2️⃣ Дисциплина</h2>
+                <div class="form-group">
+                    <select name="discipline_score" class="score-select">
+                        <option value="">- Выберите -</option>
+                        {% for i in range(1, 6) %}
+                        <option value="{{ i }}">{{ i }} - {{ ['Ужасная', 'Плохая', 'Средняя', 'Хорошая', 'Прекрасная'][i-1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2>3️⃣ Знания</h2>
+                <div class="form-group">
+                    <select name="knowledge_score" class="score-select">
+                        <option value="">- Выберите -</option>
+                        <option value="0">0 - Отсутствие знаний</option>
+                        <option value="1">1 - Плохое знание материала</option>
+                        <option value="2">2 - Среднее знание</option>
+                        <option value="3">3 - Выше среднего</option>
+                        <option value="4">4 - Хорошее знание</option>
+                        <option value="5">5 - Отличные знания</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-section">
+                <h2>4️⃣ Усвоение материала</h2>
+                <div class="form-group">
+                    <select name="comprehension_score" class="score-select">
+                        <option value="">- Выберите -</option>
+                        <option value="0">0 - Не усваивает</option>
+                        <option value="1">1 - Тяжело усваивает</option>
+                        <option value="2">2 - Терпимое усваивание</option>
+                        <option value="3">3 - Нормальное, среднее</option>
+                        <option value="4">4 - Чуть выше среднего</option>
+                        <option value="5">5 - Прекрасно усваивает</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>5️⃣ Выполнение задач на уроке</h2>
+                <div class="form-group">
+                    <select name="task_performance_score" class="score-select">
+                        <option value="">- Выберите -</option>
+                        <option value="0">0 - Не выполняет работы</option>
+                        <option value="1">1 - Плохие работы</option>
+                        <option value="2">2 - Терпимые</option>
+                        <option value="3">3 - Средние</option>
+                        <option value="4">4 - Хорошие</option>
+                        <option value="5">5 - Выдающиеся (сделал больше/круче)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group2 gl">
+                <p>Дисциплинарное воздействие:</p>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="discipline_notes" value="positive">
+                        ✅ Корректируемое поведение
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="discipline_notes" value="negative">
+                        ❎ Не воспринимает коррекцию
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group2 gl radio-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="knowledge_interested">
+                    🎯 Заинтересованность
+                </label>
+            </div>
+
+             <div class="form-section">
+                <h2>Общий комментарий</h2>
+                <div class="form-group2">
+                    <textarea name="comment" rows="4" placeholder="Дополнительные заметки, наблюдения, рекомендации..."></textarea>
+                </div>
+            </div>
+
+        </div>
+        <div class="form-sections-right">
+            <div class="form-group" style="gap: 1vw;">
+                <div class="tags-container gl">
+                    <p>ТЕМПЕРАМЕНТ И ЭНЕРГЕТИКА</p>
+                    <div class="labels-dict">
+                        {% for key, value in behavior_tags_list1.items() %}
+                        <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                            <input type="radio" name="selected_key1" value="{{ key }}">
+                            {{ key }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="tags-container gl">
+                    <p>СОЦИАЛЬНЫЙ СТАТУС И КОММУНИКАЦИЯ</p>
+                    <div class="labels-dict">
+                        {% for key, value in behavior_tags_list2.items() %}
+                        <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                            <input type="radio" name="selected_key2" value="{{ key }}">
+                            {{ key }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="tags-container gl">
+                    <p>СТИЛЬ МЫШЛЕНИЯ И ПОЗНАВАТЕЛЬНЫЕ ОСОБЕННОСТИ</p>
+                    <div class="labels-dict">
+                        {% for key, value in behavior_tags_list3.items() %}
+                        <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                            <input type="radio" name="selected_key3" value="{{ key }}">
+                            {{ key }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="tags-container gl">
+                    <p>ЭМОЦИОНАЛЬНО-ВОЛЕВАЯ СФЕРА</p>
+                    <div class="labels-dict">
+                        {% for key, value in behavior_tags_list4.items() %}
+                        <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                            <input type="radio" name="selected_key4" value="{{ key }}">
+                            {{ key }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="tags-container gl">
+                    <p>УЧЕБНАЯ МОТИВАЦИЯ И ОТНОШЕНИЕ К ДЕЯТЕЛЬНОСТИ</p>
+                    <div class="labels-dict">
+                        {% for key, value in behavior_tags_list5.items() %}
+                        <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                            <input type="radio" name="selected_key5" value="{{ key }}">
+                            {{ key }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    
+
+    <div class="form-group3 gl">
+        <p>Качество работ</p>
+        <div class="labels-dict" style="padding: 1vw;">
+            {% for key, value in task_performance_tags_list.items() %}
+            <label class="tag-checkbox tooltip" data-tooltip="{{ value }}">
+                <input type="checkbox" name="task_performance_tags" value="{{ key }}">
+                {{ key }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="form-actions" style="padding: 1vw 0;">
+        <button type="submit" class="btn btn-primary">Сохранить характеристику</button>
+        <a href="{{ url_for('student_detail', student_id=student.id) }}" class="btn btn-danger">Отмена</a>
+    </div>
+</form>
+{% endblock %}

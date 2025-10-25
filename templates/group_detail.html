@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} - Группа{% endblock %}
+
+{% block content %}
+<div class="group-header2">
+    <div class="group-info-main group-header">
+        <span class="smile">💼</span>
+        <div class="group-info">
+            <h1>{{ group.name }}</h1>
+            <p><strong>Место:</strong> {{ group.offline_school }}</p>
+        </div>
+    </div>
+    <div class="group-actions-header">
+        <a href="{{ url_for('create_group_record', group_id=group.id) }}" class="btn">
+            ➕ Создать запись урока
+        </a>
+        <a href="#" class="btn" onclick="showAddStudentForm()">
+            👤 Добавить ученика
+        </a>
+    </div>
+</div>
+<div class="main-cont">
+    <div class="left-cont gl">
+        <div class="up">
+            <h2>👥 Ученики группы</h2>
+            <p>{{ students|length }} учеников</p>
+        </div>
+        <div class="cntr">
+            <div id="addStudentForm" class="add-student-form" style="display: none;">
+                <form method="POST" action="{{ url_for('add_student_to_group', group_id=group.id) }}">
+                    <input type="text" name="student_name" placeholder="ФИО ученика" required>
+                    <button type="submit" class="btn">Добавить</button>
+                    <button type="button" class="btn btn-danger" onclick="hideAddStudentForm()">Отмена</button>
+                </form>
+            </div>
+        </div>
+        <div class="down">
+            <div class="group-sections">
+                {% if students %}
+                <div class="students-management">
+                    {% for student in students %}
+                    <div class="student-management">
+                        <div class="students-dann">
+                            <div class="student-name">
+                                <a href="{{ url_for('student_detail', student_id=student.id) }}">
+                                    {{ student.name }}
+                                </a>
+                            </div>
+                            <div class="detail-count">
+                                <div class="details-counts">
+                                    <p>{{ student.details|length }} Характеристик</p>
+                                </div>
+                                <div class="details-counts">
+                                    <p>{{ student.grades|length }} Оценок</p>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="student-actions">
+                            <a href="{{ url_for('student_detail', student_id=student.id) }}" 
+                            class="btn" title="Подробнее">
+                                <span class="smile-mini">📖</span>
+                            </a>
+                            <a href="{{ url_for('edit_student', student_id=student.id) }}" 
+                            class="btn-small btn" title="Редактировать">
+                                <span class="smile-mini">✏️</span>
+                            </a>
+                            <form method="POST" 
+                                action="{{ url_for('delete_student', student_id=student.id) }}" 
+                                class="delete-form" 
+                                onsubmit="return confirm('Удалить ученика {{ student.name }}?')">
+                                <button type="submit" class="btn" title="Удалить">
+                                    <span class="smile-mini">🗑️</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="no-data">В этой группе пока нет учеников</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="right-cont">
+        <div class="group-section gl">
+            <h2>🕒 Расписание группы</h2>
+            <div class="schedule-items">
+                {% for lesson in lessons %}
+                <div class="schedule-item">
+                    <span class="weekday">{{ lesson.get_weekday_name() }}</span>
+                    <span class="time">{{ lesson.start_time.strftime('%H:%M') }} - {{ lesson.end_time.strftime('%H:%M') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="group-section gl">
+            <h2>📓 Журнал группы</h2>
+            
+            {% if records %}
+            <div class="records-list">
+                {% for record in records %}
+                <div class="record-card">
+                    <div class="record-header">
+                        <h3>{{ record.date.strftime('%d.%m.%Y') }}</h3>
+                        <div class="commm gl">
+                            {% if record.comment %}
+                            <p>{{ record.comment }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="grades-table">
+                        {% for grade in record.grades %}
+                        <div class="stud attendance-{{ grade.attendance }}">
+                            <div class="records-grades">
+                                <span class="smile-mini">
+                                    {% if grade.attendance == 'present' %}
+                                        <span class="attendance-present">✅</span>
+                                    {% elif grade.attendance == 'absent' %}
+                                        <span class="attendance-absent">❌</span>
+                                    {% elif grade.attendance == 'sick' %}
+                                        <span class="attendance-sick">🤒</span>
+                                    {% elif grade.attendance == 'reason' %}
+                                        <span class="attendance-reason">📝</span>
+                                    {% endif %}
+                                </span>
+                                {{ grade.student.name }}
+                                <div class="ocenki">
+                                    <p class="grade-{{ grade.academic_score }}">Успеваемость 
+                                        <span>
+                                            {% if grade.attendance == 'present' %}
+                                                {{ grade.academic_score or '-' }}
+                                            {% else %}
+                                                <span class="absent-mark">-</span>
+                                            {% endif %}
+                                        </span>
+                                    </p>
+                                    <p class="grade-{{ grade.classwork_score }}">Работа 
+                                        <span>
+                                            {% if grade.attendance == 'present' %}
+                                                {{ grade.classwork_score or '-' }}
+                                            {% else %}
+                                                <span class="absent-mark">-</span>
+                                            {% endif %}
+                                        </span>
+                                    </p>
+                                    <p class="grade-{{ grade.behavior_score }}">Поведение
+                                        <span>
+                                            {% if grade.attendance == 'present' %}
+                                                {{ grade.behavior_score or '-' }}
+                                            {% else %}
+                                                <span class="absent-mark">-</span>
+                                            {% endif %}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="record-lesson-com">
+                                {{ grade.comment or '' }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="no-data">Записей уроков пока нет</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script>
+function showAddStudentForm() {
+    document.getElementById('addStudentForm').style.display = 'block';
+}
+
+function hideAddStudentForm() {
+    document.getElementById('addStudentForm').style.display = 'none';
+}
+
+
+</script>
+
+{% endblock %}

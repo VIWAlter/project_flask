@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Управление уроками{% endblock %}
+
+{% block content %}
+<div class="date-navigation">
+    <div class="left-navigation">
+        <h1><span class="smile">🎯</span>Управление группами и уроками</h1>
+    </div>
+    
+    <div class="right-navigation">
+        <a href="{{ url_for('add_regular_lesson') }}" class="btn btn-success">+ Регулярный урок</a>
+        <a href="{{ url_for('add_workshop') }}" class="btn btn-primary">+ Мастер-класс</a>
+    </div>
+</div>
+
+<!-- Группы с уроками -->
+<div class="lessons-section">
+    {% if groups %}
+    <div class="grades-input-table">
+        <div class="grades-input ">
+            <h3 class="vn vn2">Группа</h3>
+            <h3 class="vn vn2">Место</h3>
+            <h3 class="vn vn2">Расписание</h3>
+            <h3 class="vn vn2">Учеников</h3>
+            <h3 class="vn vn2">Действия</h3>
+        </div>
+        <div class="grades-input-table">
+            {% for group in groups %}
+            <div class="grades-input">
+                 <span class="vn vn2">
+                    <strong>{{ group.name }}</strong>
+                </span>
+                <span class="name vn vn2">
+                    {{ group.offline_school }}
+                </span>
+                <span class="name vn vn2 detail-scores">
+                     {% for lesson in group.regular_lessons %}
+                    <div class="r2 gl" style="padding: 0.5vw;">
+                        <span class="weekday">{{ lesson.get_weekday_name() }}</span>
+                        <span>{{ lesson.start_time.strftime('%H:%M') }} - {{ lesson.end_time.strftime('%H:%M') }}</span>
+                    </div>
+                    {% endfor %}
+                </span>
+                <span class="vn vn2 count-badge" style="font-size: 1.6vw;">
+                    {{ group.students|length }}
+                </span>
+                <span class="vn student-actions vn2">
+                    {% if group.regular_lessons %}
+                        <a href="{{ url_for('group_detail', group_id=group.id) }}" style="width: 4vw; height: 4vw;" class="btn smile-mini" title="Журнал">
+                            📊
+                        </a>
+                        <a href="{{ url_for('edit_regular_lesson', lesson_id=group.regular_lessons[0].id) }}" style="width: 4vw; height: 4vw;" class="btn smile-mini" title="Редактировать">
+                            ✏️
+                        </a>
+                        <!-- В admin_lessons.html ЗАМЕНИТЬ форму удаления -->
+                        <form method="POST" action="{{ url_for('delete_group', group_id=group.id) }}"
+                        class="delete-form btn smile-mini" style="width: 4vw; height: 4vw;"
+                        onsubmit="return confirm('Удалить группу \`{{ group.name }}\` со всеми учениками и уроками?')">
+                        <button type="submit" class="btn-small" title="Удалить группу со всеми данными" style="background: inherit;">
+                            <span class="smile-mini">🗑️</span>
+                            
+                        </button>
+                    </form>
+                    {% else %}
+                        <span class="no-lessons">Нет уроков</span>
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% else %}
+    <p class="no-data">Групп пока нет</p>
+    {% endif %}
+</div>
+
+<div class="lessons-section">
+    <h2 style="padding: 1vw 0;">👶🏻 Мастер-классы</h2>
+
+    {% if workshops %}
+    <div class="grades-input-table">
+        <div class="grades-input ">
+            <h3 class="vn vn2">Название</h3>
+            <h3 class="vn vn2">Место</h3>
+            <h3 class="vn vn2">Дата</h3>
+            <h3 class="vn vn2">Время</h3>
+            <h3 class="vn vn2">Действия</h3>
+        </div> 
+        <div class="grades-input-table">
+            {% for workshop in workshops %}
+             <div class="grades-input">
+                 <span class="vn vn2">
+                    {{ workshop.title }}
+                 </span>
+                 <span class="name vn vn2">
+                    {{ workshop.offline_school }}
+                 </span>
+                 <span class="name vn vn2 detail-scores">
+                    {{ workshop.date.strftime('%d.%m.%Y') }}
+                 </span>
+                 <div class="r2 vn vn2" style="padding: 0.5vw;">
+                    <span>{{ workshop.start_time.strftime('%H:%M') }} - {{ workshop.end_time.strftime('%H:%M') }}</span>
+                 </div>
+                 <span class="vn student-actions vn2">
+                    <form method="POST" action="{{ url_for('delete_workshop', workshop_id=workshop.id) }}"
+                            class="delete-form btn" onsubmit="return confirm('Удалить мастер-класс \`{{ workshop.title }}\`?')">
+                        <button type="submit" class="btn-small" title="Удалить" style="background: inherit;"
+                                {% if workshop.students %}disabled title="Нельзя удалить - есть ученики"{% endif %}>
+                            <span class="smile-mini" >🗑️</span>
+                        </button>
+                    </form>
+                 </span>
+             </div>
+             {% endfor %}
+        </div>
+    </div>
+    
+    {% else %}
+    <p class="no-data">Мастер-классов пока нет</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} - Характеристика{% endblock %}
+
+{% block content %}
+<div class="student-header">
+    <div class="student-info-main">
+        <div class="l">
+            <h1>{{ student.name }}</h1>
+            <p>Личная страница ученика</p>
+        </div>
+        <div class="r">
+            <span class="smile">
+                🎓
+            </span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="student-info-class gl">
+            <p><span class="smile">👨‍👩‍👧‍👦</span> Группа</p>
+            <p class="vn">{{ student.lesson.title if student.lesson else 'Не назначен' }}</p>
+        </div>
+        <div class="student-info-school gl">
+            <p><span class="smile">🏫</span> Школа</p>
+            <p class="vn">{{ student.lesson.offline_school if student.lesson else '-' }}</p>
+        </div>
+    </div>
+    <div class="student-actions-header gl">
+        <div class="row up-stud-act">
+            <h3><span class="smile-mini">💻</span> Обзор отчетности</h3>
+            <div class="row">
+                <a href="{{ url_for('add_student_detail', student_id=student.id) }}" class="btn btn-success">
+                    ➕ Добавить характеристику
+                </a>
+                <a href="{{ url_for('edit_student', student_id=student.id) }}" class="btn btn-warning">
+                    ✏️ Редактировать
+                </a>
+            </div>
+        </div>
+        {% if details %}
+            <div class="details-list">
+                {% for detail in details %}
+                <div class="detail-card">
+                    <div class="detail-header row">
+                        <h3>Характеристика от {{ detail.date.strftime('%d.%m.%Y') }}</h3>
+                        <span class="detail-date">{{ detail.created_at.strftime('%H:%M') }}</span>
+                    </div>
+                    
+                    <div class="detail-scores">
+                        <div class="score-item gl">
+                            <strong>Поведение:</strong> 
+                            {% if detail.behavior_score is not none %}
+                                <span class="score">{{ detail.behavior_score }}/10</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                        
+                        <div class="score-item gl">
+                            <strong>Дисциплина:</strong> 
+                            {% if detail.discipline_score is not none %}
+                            <span class="score">{{ detail.discipline_score }}/5</span>
+                            {% if detail.discipline_notes %}
+                            <span class="discipline-notes {{ detail.discipline_notes }}">
+                                ({{ 'Положительная' if detail.discipline_notes == 'positive' else 'Отрицательная' }})
+                            </span>
+                            {% endif %}
+                            {% else %}-{% endif %}
+                        </div>
+                        
+                        <div class="score-item gl">
+                            <strong>Знания:</strong> 
+                            {% if detail.knowledge_score is not none %}
+                            <span class="score">{{ detail.knowledge_score }}/5</span>
+                            {% if detail.knowledge_interested %}
+                            <span class="interest-tag">🎯 Заинтересован</span>
+                            {% endif %}
+                            {% else %}-{% endif %}
+                        </div>
+                        
+                        <div class="score-item gl">
+                            <strong>Усвоение:</strong> 
+                            {% if detail.comprehension_score is not none %}
+                            <span class="score">{{ detail.comprehension_score }}/5</span>
+                            {% else %}-{% endif %}
+                        </div>
+                        
+                        <div class="score-item gl">
+                            <strong>Выполнение работ:</strong> 
+                            {% if detail.task_performance_score is not none %}
+                            <span class="score">{{ detail.task_performance_score }}/5</span>
+                            {% if detail.task_performance_tags %}
+                            <span class="tags">({{ detail.task_performance_tags }})</span>
+                            {% endif %}
+                            {% else %}-{% endif %}
+                        </div>
+                    </div>
+                    {% if detail.behavior_tags %}
+                        <div class="behavior-chai">
+                            <span>({{ detail.behavior_tags }})</span>
+                        </div>
+                    {% endif %}
+                    {% if detail.comment %}
+                    <div class="detail-comment">
+                        <p>Отдельный комментарий: </p>
+                        <p>{{ detail.comment }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="no-data">Характеристик пока нет. <a href="{{ url_for('add_student_detail', student_id=student.id) }}">Добавить первую</a></p>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

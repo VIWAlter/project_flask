@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать урок{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>✏️ Редактировать урок</h1>
+    
+    <form method="POST" class="lesson-form" onsubmit="return validateSchedule()">
+        <div class="form-group">
+            <label for="title">Название группы:</label>
+            <input type="text" id="title" name="title" value="{{ group.name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="offline_school">Место проведения:</label>
+            <input type="text" id="offline_school" name="offline_school" value="{{ group.offline_school }}" required>
+        </div>
+
+        <div class="form-section">
+            <h3>📅 Расписание группы</h3>
+            <p class="form-help">Выберите дни и время занятий для этой группы:</p>
+            
+            <div class="schedule-days">
+                {% for day in range(7) %}
+                {% set day_lesson = group.regular_lessons|selectattr("weekday", "equalto", day)|first %}
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="{{ day }}" 
+                               {% if day_lesson %}checked{% endif %}>
+                        {{ ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][day] }}
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_{{ day }}" 
+                               value="{{ day_lesson.start_time.strftime('%H:%M') if day_lesson else '09:00' }}"
+                               {% if not day_lesson %}disabled{% endif %}>
+                        <span>—</span>
+                        <input type="time" name="end_time_{{ day }}" 
+                               value="{{ day_lesson.end_time.strftime('%H:%M') if day_lesson else '10:00' }}"
+                               {% if not day_lesson %}disabled{% endif %}>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Сохранить изменения</button>
+            <a href="{{ url_for('admin_lessons') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]');
+    
+    dayCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const timeInputs = this.closest('.day-checkbox').querySelector('.time-inputs');
+            const inputs = timeInputs.querySelectorAll('input');
+            
+            if (this.checked) {
+                timeInputs.style.opacity = '1';
+                inputs.forEach(input => {
+                    input.disabled = false;
+                    input.required = true;
+                });
+            } else {
+                timeInputs.style.opacity = '0.5';
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    input.required = false;
+                });
+            }
+        });
+        
+        checkbox.dispatchEvent(new Event('change'));
+    });
+});
+
+function validateSchedule() {
+    const checkedDays = document.querySelectorAll('.day-checkbox input[type="checkbox"]:checked');
+    if (checkedDays.length === 0) {
+        alert('Выберите хотя бы один день для занятий');
+        return false;
+    }
+    
+    let hasErrors = false;
+    checkedDays.forEach(checkbox => {
+        const dayValue = checkbox.value;
+        const startTime = document.querySelector(`input[name="start_time_${dayValue}"]`);
+        const endTime = document.querySelector(`input[name="end_time_${dayValue}"]`);
+        
+        if (!startTime.value || !endTime.value) {
+            alert(`Для ${getDayName(dayValue)} необходимо указать время начала и окончания`);
+            hasErrors = true;
+        }
+    });
+    
+    return !hasErrors;
+}
+
+function getDayName(dayValue) {
+    const days = {
+        '0': 'Понедельника',
+        '1': 'Вторника', 
+        '2': 'Среды',
+        '3': 'Четверга',
+        '4': 'Пятницы',
+        '5': 'Субботы',
+        '6': 'Воскресенья'
+    };
+    return days[dayValue] || 'выбранного дня';
+}
+</script>
+{% endblock %}

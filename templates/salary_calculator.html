@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Калькулятор зарплаты{% endblock %}
+
+{% block content %}
+<div class="salary-container">
+    <h1>💰 Калькулятор зарплаты</h1>
+    
+    <!-- Форма выбора периода и тарифов -->
+    <div class="salary-controls">
+        <form method="GET" class="period-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="period_start">Период с:</label>
+                    <input type="date" id="period_start" name="period_start" value="{{ period_start }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="period_end">по:</label>
+                    <input type="date" id="period_end" name="period_end" value="{{ period_end }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Обновить</button>
+            </div>
+        </form>
+        
+        <form method="POST" class="rates-form">
+            <input type="hidden" name="period_start" value="{{ period_start }}">
+            <input type="hidden" name="period_end" value="{{ period_end }}">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="indiv_rate">Индивидуальные (в час):</label>
+                    <input type="number" step="0.01" id="indiv_rate" name="indiv_rate" 
+                           value="{{ indiv_rate }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="group_rate">Групповые (за занятие):</label>
+                    <input type="number" step="0.01" id="group_rate" name="group_rate" 
+                           value="{{ group_rate }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="student_rate">За ученика:</label>
+                    <input type="number" step="0.01" id="student_rate" name="student_rate" 
+                           value="{{ student_rate }}" required>
+                </div>
+            </div>
+            
+            <!-- Таблица с уроками -->
+            <div class="lessons-table-container">
+                <h3>Расписание занятий за период</h3>
+                <p>Отметьте галочкой занятия, которые НЕ были проведены:</p>
+                
+                <table class="salary-table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Время</th>
+                            <th>Урок</th>
+                            <th>Учеников</th>
+                            <th>Тип</th>
+                            <th>Не проведено</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Регулярные уроки -->
+                        {% for lesson_data in regular_lessons %}
+                        <tr class="{% if lesson_data.has_record %}has-record{% endif %}">
+                            <td>{{ lesson_data.date.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ lesson_data.lesson.start_time.strftime('%H:%M') }} - {{ lesson_data.lesson.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ lesson_data.lesson.title }}</td>
+                            <td>{{ lesson_data.lesson.group.students|length if lesson_data.lesson.group else 0 }}</td>
+                            <td>
+                                {% if lesson_data.lesson.group.students|length <= 1 %}
+                                    Индивидуальное
+                                {% else %}
+                                    Групповое
+                                {% endif %}
+                            </td>
+                            <td>
+                                <input type="checkbox" name="conducted_lessons" 
+                                       value="{{ lesson_data.lesson.id }}_{{ lesson_data.date.strftime('%Y-%m-%d') }}"
+                                       {% if lesson_data.has_record %}checked{% endif %}>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <!-- Мастер-классы -->
+                        {% for workshop in workshops %}
+                        <tr>
+                            <td>{{ workshop.date.strftime('%d.%m.%Y') }}</td>
+                            <td>{{ workshop.start_time.strftime('%H:%M') }} - {{ workshop.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ workshop.title }} (Мастер-класс)</td>
+                            <td>{{ workshop.students|length }}</td>
+                            <td>
+                                {% if workshop.students|length <= 1 %}
+                                    Индивидуальное
+                                {% else %}
+                                    Групповое
+                                {% endif %}
+                            </td>
+                            <td>
+                                <input type="checkbox" name="conducted_workshops" 
+                                       value="workshop_{{ workshop.id }}" checked>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Кнопки расчета -->
+            <div class="form-actions">
+                <button type="submit" name="calculate" class="btn btn-success">Рассчитать</button>
+                <button type="submit" name="save_calculation" class="btn btn-primary">Сохранить расчет</button>
+            </div>
+            
+            <!-- Поле для комментария при сохранении -->
+            <div class="form-group">
+                <label for="comment">Комментарий (при сохранении):</label>
+                <textarea id="comment" name="comment" rows="2" placeholder="Примечания к расчету..."></textarea>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Результаты расчета -->
+    {% if calculation %}
+    <div class="salary-results">
+        <h3>Результаты расчета</h3>
+        <div class="results-grid">
+            <div class="result-card">
+                <h4>Индивидуальные занятия</h4>
+                <p class="amount">{{ calculation.total_indiv }} ₽</p>
+            </div>
+            <div class="result-card">
+                <h4>Групповые занятия</h4>
+                <p class="amount">{{ calculation.group_amount }} ₽ ({{ calculation.total_groups }} занятий)</p>
+            </div>
+            <div class="result-card">
+                <h4>За учеников</h4>
+                <p class="amount">{{ calculation.student_amount }} ₽ ({{ calculation.total_students }} учеников)</p>
+            </div>
+            <div class="result-card total">
+                <h4>ИТОГО</h4>
+                <p class="amount">{{ calculation.total_amount }} ₽</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Расписание на {{ target_date.strftime('%d.%m.%Y') }}{% endblock %}
+
+{% block content %}
+    <div class="date-navigation">
+        <div class="left-navigation">
+            <span class="smile">📘</span>
+            <div class="col">
+                <h1>
+                    {% if is_today %}
+                        Сегодня ({{ target_date.strftime('%d.%m.%Y') }})
+                    {% else %}
+                        {{ target_date.strftime('%A, %d.%m.%Y') }}
+                    {% endif %}
+                </h1>
+                <p>Еженедельное Расписание</p>
+            </div>
+        </div>
+        <div class="right-navigation">
+            <a href="{{ url_for('index', date_str=prev_day.strftime('%Y-%m-%d')) }}" 
+            class="nav-button"> < </a>
+            <div class="today-button-container">
+                {% if not is_today %}
+                <a href="{{ url_for('index') }}" class="today-button">Перейти к сегодняшнему дню</a>
+                {% else %}
+                <p>Перейти к следующему дню</p>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('index', date_str=next_day.strftime('%Y-%m-%d')) }}" 
+            class="nav-button"> > </a>
+        </div>
+    </div>
+
+    {% if schedule %}
+        <ul class="schedule-list gl">
+            {% for event in schedule %}
+                <li class="event">
+                    <div class="event-time">
+                        <p class="gl">{{ event.start_time.strftime('%H:%M') }} - {{ event.end_time.strftime('%H:%M') }}</p>
+                        <h2>{{ event.title }}</h2>
+                    </div>
+                    <div class="event-details">
+                        <p><strong>Место:</strong> {{ event.offline_school }}</p>
+                        <p><strong>Тип:</strong> {% if event.type == 'workshop' %}Мастер-класс{% else %}Постоянный урок{% endif %}</p>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="no-events">Ура! В этот день нет занятий. Можно заняться отчетами :)</p>
+    {% endif %}
+{% endblock %}

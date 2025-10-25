@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Все уроки{% endblock %}
+{% block content %}
+    <!-- <div class="container"> -->
+        <div class="nav-group">
+            <h1>🔄 Все мои группы</h1>
+            <p>Управление учебными группами</p>
+        </div>
+        
+        <div class="cont">
+            {% for group in groups %}
+            <div class="group-card gl">
+                <div class="group-header">
+                    <span class="smile">💻</span>
+                    <div>
+                        <h2>{{ group.name }}</h2>
+                        <p class="school-name">🗺 {{ group.offline_school }}</p>
+                    </div>
+                </div>
+                <div class="students-count gl">
+                    <p>Количество учеников:</p>
+                    <p class="st-length">{{ group.students|length }} учеников</p>
+                </div>
+                <div class="group-schedule gl">
+                    <h4>Расписание:</h4>
+                    <div class="schedule-items">
+                        {% for lesson in group.regular_lessons %}
+                        <div class="schedule-item">
+                            <span class="weekday">{{ lesson.get_weekday_name() }}</span>
+                            <span class="time">{{ lesson.start_time.strftime('%H:%M') }} - {{ lesson.end_time.strftime('%H:%M') }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="group-actions">
+                    <a href="{{ url_for('group_detail', group_id=group.id) }}" class="gl btn btn-secondary">
+                        ✍🏻 Вести журнал
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    <!-- </div> -->
+{% endblock %}

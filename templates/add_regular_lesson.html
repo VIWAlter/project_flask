@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить регулярный урок{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>➕ Добавить группу и расписание</h1>
+
+    <form method="POST" class="lesson-form">
+        <div class="form-group">
+            <label for="title">Название группы:</label>
+            <input type="text" id="title" name="title" required
+                   placeholder="Например: Информатика 5 класс">
+        </div>
+
+        <div class="form-group">
+            <label for="offline_school">Место проведения:</label>
+            <input type="text" id="offline_school" name="offline_school" required
+                   placeholder="Например: Шуваловская Гимназия">
+        </div>
+
+        <div class="form-section">
+            <h3>📅 Расписание группы</h3>
+            <p class="form-help">Выберите дни и время занятий для этой группы:</p>
+            
+            <div class="schedule-days">
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="0">
+                        Понедельник
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_0" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_0" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="1">
+                        Вторник
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_1" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_1" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="2">
+                        Среда
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_2" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_2" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="3">
+                        Четверг
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_3" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_3" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="4">
+                        Пятница
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_4" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_4" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="5">
+                        Суббота
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_5" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_5" value="10:00">
+                    </div>
+                </div>
+                
+                <div class="day-checkbox">
+                    <label>
+                        <input type="checkbox" name="weekdays" value="6">
+                        Воскресенье
+                    </label>
+                    <div class="time-inputs">
+                        <input type="time" name="start_time_6" value="09:00">
+                        <span>—</span>
+                        <input type="time" name="end_time_6" value="10:00">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if error %}
+            <div class="alert alert-error">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Создать группу и расписание</button>
+            <a href="{{ url_for('admin_lessons') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]');
+    
+    dayCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const timeInputs = this.closest('.day-checkbox').querySelector('.time-inputs');
+            if (this.checked) {
+                timeInputs.style.opacity = '1';
+                timeInputs.querySelectorAll('input').forEach(input => {
+                    input.disabled = false;
+                });
+            } else {
+                timeInputs.style.opacity = '0.5';
+                timeInputs.querySelectorAll('input').forEach(input => {
+                    input.disabled = true;
+                });
+            }
+        });
+        
+        checkbox.dispatchEvent(new Event('change'));
+    });
+});
+</script>
+<script>
+function validateSchedule() {
+    const checkedDays = document.querySelectorAll('.day-checkbox input[type="checkbox"]:checked');
+    if (checkedDays.length === 0) {
+        alert('Выберите хотя бы один день для занятий');
+        return false;
+    }
+    
+    let hasErrors = false;
+    checkedDays.forEach(checkbox => {
+        const dayValue = checkbox.value;
+        const startTime = document.querySelector(`input[name="start_time_${dayValue}"]`);
+        const endTime = document.querySelector(`input[name="end_time_${dayValue}"]`);
+        
+        if (!startTime.value || !endTime.value) {
+            alert(`Для ${getDayName(dayValue)} необходимо указать время начала и окончания`);
+            hasErrors = true;
+        }
+    });
+    
+    return !hasErrors;
+}
+
+function getDayName(dayValue) {
+    const days = {
+        '0': 'Понедельника',
+        '1': 'Вторника', 
+        '2': 'Среды',
+        '3': 'Четверга',
+        '4': 'Пятницы',
+        '5': 'Субботы',
+        '6': 'Воскресенья'
+    };
+    return days[dayValue] || 'выбранного дня';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]');
+    
+    dayCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const timeInputs = this.closest('.day-checkbox').querySelector('.time-inputs');
+            const inputs = timeInputs.querySelectorAll('input');
+            
+            if (this.checked) {
+                timeInputs.style.opacity = '1';
+                inputs.forEach(input => {
+                    input.disabled = false;
+                    input.required = true; 
+                });
+            } else {
+                timeInputs.style.opacity = '0.5';
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    input.required = false; 
+                    input.value = '';  
+                });
+            }
+        });
+        
+        checkbox.dispatchEvent(new Event('change'));
+    });
+});
+</script>
+{% endblock %}
